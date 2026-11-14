@@ -66,7 +66,7 @@ function plainHead(text) {
 // ------------------------------------------------------------------ figures and tables
 let figNo = 0;
 const figRef = {};
-const FIGS = ["network", "stage1", "focal"];
+const FIGS = ["network", "stage1", "focal", "architecture", "dataflow"];
 FIGS.forEach((k, i) => (figRef[k] = i + 1));
 const Fg = (k) => `Figure ${figRef[k]}`;
 function figure(key, file, caption, widthIn = 3.25) {
@@ -246,7 +246,74 @@ FINAL_TEXT2().forEach((s) => A.push(body(s)));
 
 // ---------------------------------------------------------------- 5 APPLICATION
 A.push(h1(5, "Application Design"));
-A.push(body("_{[Application design: written by Kareem Elhenawy; to be added.]}_"));
+// Section 5 (application design): written by Kareem Elhenawy.
+{
+  const cut = (t) => (FIN ? F(FIN.cuts[t]) : "?");
+  const bp = (g) => (FIN ? F(FIN.test_bias[g].bpsn_auc) : "?");
+  const nIn5 = META.columns.tabular[1] + 200;
+  A.push(body(`The application turns the model into a moderation aid. A person types or pastes a comment as plain text, and the application returns the six scores of Section 4.7 and says which labels are flagged. As the brief requires, the model does not run on the user's machine: it sits on a server behind an HTTP API, and the client only sends text and shows the answer. This section gives the architecture (5.1), the API (5.2), the steps the server runs for each comment (5.3), the two ways people use it (5.4), whether it is fast and small enough (5.5) and how it should and should not be used (5.6).`));
+
+  A.push(h2("5.1", "Architecture"));
+  A.push(body(`${Fg("architecture")} shows the design. It has two parts that talk only over HTTP.`));
+  A.push(bullet(`• **Client: a web page.** It has a comment box, two optional fields (whether the comment is a reply, and its publication) and an Analyse button. It shows the six scores as bars and marks the flagged labels. A second page, the moderator queue, lists many comments, worst first. The client holds no model and does no maths, so it works in any browser and on a phone.`));
+  A.push(bullet(`• **Server: a Python API (FastAPI).** It receives the comment, checks it, turns it into the ${nIn5} numbers the networks were trained on, runs the networks, applies the cuts and replies in JSON. We choose Python because the whole Phase 2 pipeline (text cleaning, text statistics, gensim's Word2Vec and Doc2Vec) and the PyTorch networks are already in Python, so the server can call the same functions that built the training data. We choose FastAPI because it checks the request fields and types by itself and writes the API's documentation page automatically.`));
+  A.push(body(`**Why client/server.** First, the brief asks for it. Second, the files the model needs are about 125 MB, and together with Python, gensim and PyTorch, they cannot run in a browser. Third, the model can be retrained or replaced on the server without changing the client: every reply carries the model version, so a change is visible. Fourth, one server can serve many clients (a test page, a moderator tool or a comment platform) through the same API. The cost is that the client needs a network connection, and the server must be kept running.`));
+  A.push(...figure("architecture", "fig4_architecture.png", "Architecture of the application. The client only sends text and shows results; the feature pipeline, the 30 networks, the cuts and all model files stay on the server."));
+
+  A.push(h2("5.2", "API"));
+  A.push(body(`The API has one prediction endpoint and one health check. Table ${tabNo + 1} gives the request of \`POST /predict\` and Table ${tabNo + 2} its reply. Only the text is required, so normal input stays a plain comment. The reply flag and the publication are optional because the model also uses them (Section 4.2), but a user who pastes a comment may not know them; when they are missing the server uses the most neutral values: not a reply, and the "other" publication column, which Phase 2 already uses for small and unseen publications.`));
+  A.push(...table("Request of POST /predict (JSON body).", [1150, 950, 2700],
+    ["Field", "Type", "Rule"],
+    [
+      ["`text`", "string", "Required. Empty or blank text, or text over 1,500 characters, is refused."],
+      ["`is_reply`", "boolean", "Optional; default false (not a reply)."],
+      ["`publication`", "string or null", "Optional; one of the 19 publications that have their own column in training, else the \"other\" publication."],
+    ]));
+  A.push(...table("Reply of POST /predict (JSON).", [1200, 3600],
+    ["Field", "Content"],
+    [
+      ["`scores`", `The six labels (${TARGETS.map(LAB).join(", ")}), each a number from 0 to 1.`],
+      ["`flags`", "The same six labels, each true when its score is at or above that label's cut."],
+      ["`model_version`", "Which trained model answered, for example the commit of the model files."],
+    ]));
+  A.push(body(`**Errors.** Empty or blank text, or text over 1,500 characters, returns HTTP 400 with a message that says what is wrong. A wrong field type is also refused with a message. We set the limit at 1,500 characters: only 6 of the 1,972,054 comments in our data (train, validation and test) are longer, so the limit refuses almost nothing the model was built for, and it keeps one request from tying up the server. **Health.** \`GET /health\` returns whether all model files are loaded and the model version, so the client, or whoever runs the server, can check that it is ready before sending comments.`));
+
+  A.push(h2("5.3", "Server pipeline"));
+  A.push(body(`The server must rebuild exactly the ${nIn5} inputs the networks were trained on, in the same order and with the same scaling; any difference would silently change the scores. So it reuses the training code and loads the saved training parameters rather than recomputing them. At start-up it loads the files of Table ${tabNo + 1} once, and keeps them in memory for every request.`));
+  A.push(...table("Files the server loads at start-up (paths in the project folder).", [1150, 2950, 700],
+    ["Part", "Files", "Size"],
+    [
+      ["Feature parameters", "`data/clean/preprocessing_params.json`: transforms, means and standard deviations of the 12 text statistics; publication columns", "3 KB"],
+      ["Word2Vec", "`data/clean/w2v/`: `word2vec.kv` and its scaler (`scaler_mean.npy`, `scaler_std.npy`)", "36 MB"],
+      ["PV-DBOW", "`data/clean/doc2vec_dbow/`: `doc2vec.model` with its output weights, and its scaler", "78 MB"],
+      ["Networks", "`outputs/phase4/run/models/mlp_seed{0-4}_{0-5}.pt`: 30 files, one per seed (0–4) and label (0–5, in the order toxicity, insult, identity attack, obscene, threat, sexual explicit)", "11 MB"],
+      ["Setting and cuts", "`outputs/phase4/run/final.json`", "4 KB"],
+    ], ["l", "l", "r"]));
+  A.push(body(`The cuts in \`final.json\` are toxicity ${cut("toxicity")}, insult ${cut("insult")}, identity attack ${cut("identity_attack")}, obscene ${cut("obscene")}, threat ${cut("threat")} and sexual explicit ${cut("sexual_explicit")}. `
+    + `Then each request goes through these steps (${Fg("dataflow")}):`));
+    A.push(bullet(`1. **Check** the request (Section 5.2); refuse it with a 400 error if it is invalid.`));
+  A.push(bullet(`2. **Clean** the text with the two Phase 2 functions in \`prep/03_clean_preprocess.py\`: \`clean_text\` (Unicode normalisation, control characters removed, spaces collapsed) gives the text for the statistics, and \`bow_text\` (lower case, placeholders for links, masked words and numbers, letters only) gives the words for the embeddings.`));
+  A.push(bullet(`3. **Tabular features (33).** Compute the 12 text statistics with \`prep/textfeat.py\`, apply log1p or clipping and then the z-score with the saved training mean and standard deviation; add the reply flag (0 or 1) and the 20 one-hot publication columns.`));
+  A.push(bullet(`4. **Word2Vec (100).** Average the vectors of the comment's known words (zeros if none is known), then z-score with the Word2Vec scaler.`));
+  A.push(bullet(`5. **PV-DBOW (100).** Infer the comment's Doc2Vec vector with 20 epochs, as for the training rows (an empty comment becomes "xxempty"), then z-score with the PV-DBOW scaler.`));
+  A.push(bullet(`6. **Join** the three parts into ${nIn5} numbers: tabular, then Word2Vec, then PV-DBOW, the order used in training.`));
+  A.push(bullet(`7. **Score.** Each label's five networks give a sigmoid score; the five are averaged, giving six scores. The networks run in evaluation mode, so dropout is off.`));
+  A.push(bullet(`8. **Flag** each label whose score is at or above its cut, and send the JSON reply.`));
+  A.push(body(`Doc2Vec inference starts from a random vector, so the same comment could get a slightly different PV-DBOW vector each time. The server resets the Doc2Vec random generator to a fixed seed before each inference, so the same comment always gets the same scores, which users and moderators expect.`));
+  A.push(...figure("dataflow", "fig5_dataflow.png", "Data flow of one request, from the comment the user types to the scores and flags shown on the page."));
+
+  A.push(h2("5.4", "Human interaction flow"));
+  A.push(body(`**Flow 1: checking one comment.** (1) The user opens the web page and pastes or types a comment; optionally they tick "this is a reply" and choose the publication. (2) They press Analyse; the button is disabled and a "checking" message shows while the request runs. (3) The page shows the six labels as bars from 0 to 1, each with its cut marked, and the flagged labels highlighted, for example "flagged: toxicity, insult". (4) A short note under the result says that the scores are advice and may be too high for comments that mention identity groups (Section 5.6). (5) If the server refuses the text, the page shows the server's message next to the comment box (for example "the comment is empty" or "the comment is longer than 1,500 characters") and keeps the text so the user can fix it. (6) The user can edit the comment and press Analyse again.`));
+  A.push(body(`**Flow 2: the moderator queue.** (1) The moderator opens the queue page, which lists the comments waiting for review, taken from the comment platform. (2) Each comment is scored through the same \`POST /predict\` endpoint. (3) The list is sorted by score, worst first; by default the toxicity score, and the moderator can sort by any other label. Flagged labels are shown as tags on each comment. (4) The moderator reads each comment and presses Approve or Remove; the decision is the moderator's, and the comment leaves the queue. (5) The moderator works down the list and can stop at any point: since the worst comments come first, the most harmful ones are handled even when there is not time to read them all. Because a score is a ranking, not a verdict, the queue never removes a comment by itself.`));
+
+  A.push(h2("5.5", "Feasibility"));
+  A.push(body(`**Speed.** When our Doc2Vec script built the PV-DBOW vectors, inference ran at 5,576 comments per second over all CPU cores of a laptop, a few milliseconds per comment on one core, and it is the slowest step. The text statistics and the Word2Vec average take well under a millisecond. Each network has about 93,000 weights, so the 30 networks need about 2.8 million multiplications per comment, under a millisecond on a CPU. A single comment should therefore be answered in a few milliseconds plus the network round trip, and the server needs no GPU. The moderator queue can send comments in batches if a queue is long.`));
+  A.push(body(`**Size.** The files the server loads are about 125 MB: 78 MB for PV-DBOW, 36 MB for Word2Vec, 11 MB for the 30 networks and a few kilobytes for the scalers, the parameters and the cuts. The Doc2Vec folder also holds the vectors of all training comments (711 MB), but inferring a new comment does not use them, so the server opens that file memory-mapped and does not read it into memory. An ordinary laptop or a small cloud server is enough.`));
+  A.push(body(`**Privacy.** The server does not store or log the comment text: it is kept in memory only while the request is processed. The server logs only the time, the response time and errors, without the text. The connection should use HTTPS so that comments are not readable on the way.`));
+
+  A.push(h2("5.6", "Limits and safe use"));
+  A.push(body(`The application inherits the limits of the model (Section 4.7). First, non-toxic comments that mention some identities are still scored too high, above all "white" (test BPSN AUC ${bp("white")}) and "black" (${bp("black")}). Second, the four rare labels reach test F1 of only ${FIN ? F(Math.min(...["identity_attack", "obscene", "threat", "sexual_explicit"].map((t) => FIN.test[t].f1)), 2) : "?"} to ${FIN ? F(Math.max(...["identity_attack", "obscene", "threat", "sexual_explicit"].map((t) => FIN.test[t].f1)), 2) : "?"}, so their flags are often wrong. Third, the model learned from English news comments and ignores words it never saw. The application is therefore designed to help a person decide, not to decide alone: it shows scores with a short warning, orders the moderator's queue, and leaves every approve-or-remove decision to the moderator. It never deletes or hides a comment automatically.`));
+}
 
 // ---------------------------------------------------------------- 6 CONCLUSION
 A.push(h1(6, "Conclusion"));

@@ -19,3 +19,6 @@ outputs/logs/
 outputs/phase4/run/oof/
 outputs/phase4/*.log
 outputs/phase4/results.jsonl
+
+# Phase 5 app: local Python environment
+.venv/
