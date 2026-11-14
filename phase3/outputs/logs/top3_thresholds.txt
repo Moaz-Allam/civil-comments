@@ -1,0 +1,10 @@
+threshold svm_rbf              0.5  val F1 0.409
+threshold svm_rbf              0.4  val F1 0.453
+threshold mlp                  0.4  val F1 0.429
+threshold mlp                  0.5  val F1 0.380
+threshold mlp                  0.6  val F1 0.320
+threshold logistic_regression  0.4  val F1 0.414
+threshold logistic_regression  0.5  val F1 0.352
+threshold logistic_regression  0.6  val F1 0.279
+threshold svm_rbf              0.6  val F1 0.351
+wrote outputs/top3/thresholds.json

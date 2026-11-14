@@ -1,0 +1,13 @@
+built D:\Study\fall26\ml\project\data\clean\cache\X_word2vec_train.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_doc2vec_train.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_doc2vec_dbow_train.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_word2vec_validation.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_doc2vec_validation.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_doc2vec_dbow_validation.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_word2vec_test.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_doc2vec_test.npy
+built D:\Study\fall26\ml\project\data\clean\cache\X_doc2vec_dbow_test.npy
+done linear_regression doc2vec_dbow 14:19:40
+done naive_bayes doc2vec_dbow 14:20:05
+done perceptron doc2vec_dbow 14:20:26
+done logistic_regression doc2vec_dbow 14:24:20

@@ -1,0 +1,4 @@
+done linear_regression word2vec 13:09:23
+done naive_bayes word2vec 13:10:56
+done perceptron word2vec 13:11:56
+done logistic_regression word2vec 13:22:26

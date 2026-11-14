@@ -1,0 +1,6 @@
+naive_bayes            doc2vec   toxicity         val F1 0.2033  P 0.122  R 0.610  AUC 0.6629  acc 0.6230  5s  {'priors': 'learned', 'tried_val_f1': {'learned': 0.20332652972597384, 'uniform': 0.18693978130294162}}
+naive_bayes            doc2vec   insult           val F1 0.1670  P 0.096  R 0.626  AUC 0.676  acc 0.6295  5s  {'priors': 'learned', 'tried_val_f1': {'learned': 0.1669862538985792, 'uniform': 0.14694692790564962}}
+naive_bayes            doc2vec   identity_attack  val F1 0.0469  P 0.024  R 0.779  AUC 0.8263  acc 0.7839  5s  {'priors': 'learned', 'tried_val_f1': {'learned': 0.04685942173479562, 'uniform': 0.017993973310374518}}
+naive_bayes            doc2vec   obscene          val F1 0.0262  P 0.013  R 0.560  AUC 0.7245  acc 0.7751  5s  {'priors': 'learned', 'tried_val_f1': {'learned': 0.02616473101054599, 'uniform': 0.01464862449735112}}
+naive_bayes            doc2vec   threat           val F1 0.0078  P 0.004  R 0.741  AUC 0.6994  acc 0.5642  5s  {'priors': 'learned', 'tried_val_f1': {'learned': 0.007766808590277454, 'uniform': 0.007116441779110444}}
+naive_bayes            doc2vec   sexual_explicit  val F1 0.0048  P 0.002  R 0.915  AUC 0.7345  acc 0.2207  5s  {'priors': 'learned', 'tried_val_f1': {'learned': 0.004828572553238948, 'uniform': 0.004460707440320614}}

@@ -1,0 +1,6 @@
+linear_regression      doc2vec   toxicity         val F1 0.3118  P 0.198  R 0.731  AUC 0.8098  acc 0.7458  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.005192782032974166, 'balanced': 0.3117959558312241}}
+linear_regression      doc2vec   insult           val F1 0.2741  P 0.168  R 0.744  AUC 0.8287  acc 0.7663  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.00034662045060658586, 'balanced': 0.27414310333822683}}
+linear_regression      doc2vec   identity_attack  val F1 0.0730  P 0.038  R 0.806  AUC 0.9075  acc 0.8604  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.072992700729927}}
+linear_regression      doc2vec   obscene          val F1 0.0357  P 0.018  R 0.773  AUC 0.8541  acc 0.7746  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.035697014990987826}}
+linear_regression      doc2vec   threat           val F1 0.0158  P 0.008  R 0.866  AUC 0.8939  acc 0.7516  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.01579804560260586}}
+linear_regression      doc2vec   sexual_explicit  val F1 0.0152  P 0.008  R 0.786  AUC 0.8528  acc 0.7900  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.01522744795682344}}

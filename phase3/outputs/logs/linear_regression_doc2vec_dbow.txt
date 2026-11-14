@@ -1,0 +1,6 @@
+linear_regression      doc2vec_dbow toxicity         val F1 0.3458  P 0.222  R 0.788  AUC 0.8526  acc 0.7651  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.004417305443679356, 'balanced': 0.3457984034791565}}
+linear_regression      doc2vec_dbow insult           val F1 0.3114  P 0.192  R 0.816  AUC 0.876  acc 0.7861  1s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.3113919026197407}}
+linear_regression      doc2vec_dbow identity_attack  val F1 0.0794  P 0.042  R 0.883  AUC 0.9396  acc 0.8604  1s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.07943070145713317}}
+linear_regression      doc2vec_dbow obscene          val F1 0.0445  P 0.023  R 0.846  AUC 0.9025  acc 0.8039  1s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.04446892683659672}}
+linear_regression      doc2vec_dbow threat           val F1 0.0242  P 0.012  R 0.879  AUC 0.9361  acc 0.8369  1s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.024222304192794787}}
+linear_regression      doc2vec_dbow sexual_explicit  val F1 0.0214  P 0.011  R 0.856  AUC 0.9212  acc 0.8380  2s  {'class_weight': 'balanced', 'tried_val_f1': {'none': 0.0, 'balanced': 0.02135452231671736}}

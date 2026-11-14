@@ -1,0 +1,21 @@
+seed svm_rbf  toxicity   seed 0  F1 0.409  AUC 0.851
+seed svm_rbf  toxicity   seed 1  F1 0.411  AUC 0.852
+seed svm_rbf  toxicity   seed 2  F1 0.405  AUC 0.851
+seed svm_rbf  toxicity   seed 3  F1 0.402  AUC 0.848
+seed svm_rbf  threat     seed 0  F1 0.148  AUC 0.911
+seed svm_rbf  threat     seed 1  F1 0.136  AUC 0.925
+seed svm_rbf  threat     seed 2  F1 0.155  AUC 0.912
+seed svm_rbf  threat     seed 3  F1 0.153  AUC 0.904
+seed svm_rbf  threat     seed 4  F1 0.112  AUC 0.900
+seed mlp      toxicity   seed 0  F1 0.380  AUC 0.886
+seed mlp      toxicity   seed 1  F1 0.358  AUC 0.886
+seed mlp      toxicity   seed 2  F1 0.367  AUC 0.886
+seed svm_rbf  toxicity   seed 4  F1 0.409  AUC 0.851
+seed mlp      toxicity   seed 3  F1 0.392  AUC 0.885
+seed mlp      threat     seed 0  F1 0.117  AUC 0.947
+seed mlp      toxicity   seed 4  F1 0.376  AUC 0.886
+seed mlp      threat     seed 1  F1 0.094  AUC 0.948
+seed mlp      threat     seed 2  F1 0.048  AUC 0.948
+seed mlp      threat     seed 3  F1 0.073  AUC 0.947
+seed mlp      threat     seed 4  F1 0.109  AUC 0.952
+wrote outputs/top3/seeds.json
