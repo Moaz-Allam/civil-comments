@@ -76,8 +76,9 @@ box(ax, X, 2.95, W, 0.8, "30 networks (6 labels ×\n5 seeds), averaged", "blue",
 box(ax, X, 1.75, W, 0.7, "flag if score ≥ label's cut", "grey")
 box(ax, 5.65, 3.35, 1.75, 3.6, "Model files,\nloaded once\nat start-up:\n\nscalers\nWord2Vec\nPV-DBOW\n30 network\nweights\ncuts\n(final.json)", "white", GREY, size=5.8)
 
-arrow(ax, 2.4, 7.47, 2.4, 5.9, "POST\n/predict", 1.75, 6.85, ha="center")
-arrow(ax, 3.5, 5.9, 3.5, 7.47, "JSON\nreply", 4.1, 6.85, ha="center")
+arrow(ax, 1.9, 7.47, 1.9, 5.9, "POST\n/predict", 1.2, 6.85, ha="center")
+arrow(ax, 2.9, 5.9, 2.9, 7.47, "JSON\nreply", 3.55, 6.85, ha="center")
+arrow(ax, 4.9, 7.47, 4.1, 5.9, "same API", 5.55, 6.85, ha="center")
 arrow(ax, X, 5.02, X, 4.62)
 arrow(ax, X, 3.79, X, 3.37)
 arrow(ax, X, 2.54, X, 2.12)
