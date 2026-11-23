@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toxic Comment Checker</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232a78d6'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◐</span>
+      <div>
+        <h1>Toxic Comment Checker</h1>
+        <p class="sub">A moderation aid: scores a comment on six labels. The scores are advice; people decide.</p>
+      </div>
+    </div>
+    <div id="status" class="status" title="Server status">
+      <span class="dot"></span><span id="status-text">Connecting to the server…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="check">Check a comment</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="queue">Moderator queue</button>
+  </nav>
+
+  <main>
+    <!-- ============================== TAB 1: one comment ============================== -->
+    <section id="tab-check" class="panel" role="tabpanel">
+      <div class="grid">
+        <form id="check-form" class="card" novalidate>
+          <label for="comment" class="label">Comment</label>
+          <textarea id="comment" rows="8" placeholder="Paste or type a comment…" autocomplete="off"></textarea>
+          <div class="row between small">
+            <span id="char-count" class="muted">0 / 1,500 characters</span>
+            <button type="button" id="clear-btn" class="link">Clear</button>
+          </div>
+
+          <details class="options">
+            <summary>Optional details</summary>
+            <div class="row gap">
+              <label class="check"><input type="checkbox" id="is-reply"> This comment is a reply</label>
+              <label class="field">Publication
+                <select id="publication"><option value="">Other / unknown</option></select>
+              </label>
+            </div>
+            <p class="muted small">If you leave these out, the server assumes "not a reply" and the "other" publication.</p>
+          </details>
+
+          <p id="check-error" class="error" role="alert" hidden></p>
+          <button type="submit" id="analyse-btn" class="primary">Analyse</button>
+        </form>
+
+        <div class="card" id="result-card">
+          <div id="result-empty" class="empty">
+            <p>The six scores will appear here.</p>
+            <p class="muted small">Each bar shows a score from 0 to 1. The line on the bar is that label's cut:
+              a score at or above it is <strong>flagged</strong>.</p>
+          </div>
+          <div id="result" hidden>
+            <div id="verdict" class="verdict"></div>
+            <ul id="bars" class="bars"></ul>
+            <p class="note">Scores are advice, not a verdict. They can be too high for harmless comments that
+              mention identity groups (for example "white" or "black"), and the four rarer labels are often wrong.</p>
+            <p class="muted small" id="result-meta"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== TAB 2: moderator queue ============================== -->
+    <section id="tab-queue" class="panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="row between wrap">
+          <h2>Load comments to review</h2>
+          <span class="muted small">Up to 500 comments. Nothing is saved on the server.</span>
+        </div>
+        <div class="grid two">
+          <div>
+            <label for="paste" class="label">Paste comments, one per line</label>
+            <textarea id="paste" rows="6" placeholder="First comment&#10;Second comment&#10;…"></textarea>
+          </div>
+          <div>
+            <span class="label">Or upload a CSV file</span>
+            <label class="drop" id="drop">
+              <input type="file" id="csv-file" accept=".csv,text/csv">
+              <span id="drop-text">Choose a .csv file. The comments are read from a column named
+                <code>text</code> (or <code>comment</code>), otherwise from the first column.</span>
+            </label>
+            <p class="muted small">Optional columns <code>is_reply</code> (true/false) and <code>publication</code> are used if present.</p>
+          </div>
+        </div>
+        <p id="queue-error" class="error" role="alert" hidden></p>
+        <div class="row gap">
+          <button id="score-btn" class="primary">Score and sort</button>
+          <span id="progress" class="muted small"></span>
+        </div>
+      </div>
+
+      <div class="card" id="queue-card" hidden>
+        <div class="row between wrap">
+          <div class="row gap wrap">
+            <label class="field inline">Sort by
+              <select id="sort-by"></select>
+            </label>
+            <label class="field inline">Show
+              <select id="show">
+                <option value="waiting">Waiting</option>
+                <option value="all">All</option>
+                <option value="approved">Approved</option>
+                <option value="removed">Removed</option>
+              </select>
+            </label>
+          </div>
+          <div class="row gap wrap">
+            <span class="counts" id="counts"></span>
+            <button id="download-btn" class="secondary">Download decisions (CSV)</button>
+          </div>
+        </div>
+        <ol id="queue" class="queue"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot muted small">
+    CSCE 3602 / DSCI 3415 class project · Moaz Allam, Kareem Elhenawy · runs locally; comments are never stored.
+    <span id="version"></span>
+  </footer>
+
+  <template id="item-template">
+    <li class="item">
+      <div class="rank"></div>
+      <div class="body">
+        <p class="text"></p>
+        <div class="row gap wrap tags"></div>
+      </div>
+      <div class="score"><span class="num"></span><span class="muted small lbl"></span></div>
+      <div class="actions">
+        <button class="approve">Approve</button>
+        <button class="remove">Remove</button>
+        <button class="undo link" hidden>Undo</button>
+      </div>
+    </li>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

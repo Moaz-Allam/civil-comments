@@ -1,0 +1,8 @@
+# Phase 5 app: server, feature pipeline and model (install with: pip install -r app/requirements.txt)
+fastapi>=0.110
+uvicorn[standard]>=0.27
+numpy>=1.24
+pandas>=2.0
+pyarrow>=14
+gensim>=4.3
+torch>=2.1
