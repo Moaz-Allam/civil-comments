@@ -122,7 +122,7 @@ Dependencies are listed in `app/requirements.txt` (FastAPI, Uvicorn, NumPy, pand
 
 Next time you open the project, activate the existing environment before running the app:
 
-- Windows PowerShell: `\.venv\Scripts\Activate.ps1`
+- Windows PowerShell: `\.\venv\Scripts\Activate.ps1`
 - macOS/Linux: `source .venv/bin/activate`
 
 Make sure the required `data/clean/` files from Section 2 have been copied into this checkout before starting.
