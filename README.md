@@ -7,6 +7,10 @@ A moderation aid that scores a comment on six toxicity attributes (toxicity, ins
 identity_attack, obscene, threat, sexual_explicit), trained on the Civil Comments corpus
 (about 2 million comments).
 
+## App: run and test
+
+The Phase 5 dashboard, moderator queue, API, feedback, and online-learning test instructions are collected in the [App Run and End-to-End Testing Guide](APP_TESTING_AND_RUN_GUIDE.md).
+
 ## Contents
 
 | Path | What it is |
