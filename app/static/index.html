@@ -62,9 +62,20 @@
           <div id="result" hidden>
             <div id="verdict" class="verdict"></div>
             <ul id="bars" class="bars"></ul>
-            <p class="note">Scores are advice, not a verdict. They can be too high for harmless comments that
-              mention identity groups (for example "white" or "black"), and the four rarer labels are often wrong.</p>
             <p class="muted small" id="result-meta"></p>
+
+            <div class="feedback-box" id="feedback-box">
+              <div class="row between wrap">
+                <span class="label" style="margin:0">Ground-truth feedback (online learning)</span>
+                <button type="button" id="fb-clear-btn" class="link small">All clear (non-toxic)</button>
+              </div>
+              <p class="muted small" style="margin:.25rem 0 .5rem">Correct any wrong flags below and send this comment's features as a ground-truth training sample:</p>
+              <div id="fb-labels" class="fb-grid"></div>
+              <div class="row gap wrap" style="margin-top:.65rem">
+                <button type="button" id="fb-send-btn" class="secondary small">Send feedback to server</button>
+                <span id="fb-status" class="muted small"></span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -75,7 +86,7 @@
       <div class="card">
         <div class="row between wrap">
           <h2>Load comments to review</h2>
-          <span class="muted small">Up to 500 comments. Nothing is saved on the server.</span>
+          <span class="muted small">Up to 500 comments. Raw text is never stored on the server.</span>
         </div>
         <div class="grid two">
           <div>
@@ -93,9 +104,15 @@
           </div>
         </div>
         <p id="queue-error" class="error" role="alert" hidden></p>
-        <div class="row gap">
-          <button id="score-btn" class="primary">Score and sort</button>
-          <span id="progress" class="muted small"></span>
+        <div class="row between wrap">
+          <div class="row gap">
+            <button id="score-btn" class="primary">Score and sort</button>
+            <span id="progress" class="muted small"></span>
+          </div>
+          <label class="check muted small" style="margin-top:.7rem">
+            <input type="checkbox" id="queue-online-check" checked>
+            Feed Approve / Remove decisions to online learning
+          </label>
         </div>
       </div>
 
@@ -123,11 +140,6 @@
       </div>
     </section>
   </main>
-
-  <footer class="foot muted small">
-    CSCE 3602 / DSCI 3415 class project · Moaz Allam, Kareem Elhenawy · runs locally; comments are never stored.
-    <span id="version"></span>
-  </footer>
 
   <template id="item-template">
     <li class="item">

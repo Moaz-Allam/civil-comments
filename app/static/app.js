@@ -1,4 +1,5 @@
-// Dashboard client. It only sends text to the server and shows the answer (Phase 4 report, Section 5).
+// Dashboard client. Sends text to the server, shows the answer, and feeds user/moderator ground-truth
+// feedback back to the server for automatic periodic online retraining (Phase 5).
 "use strict";
 
 const NAMES = {
@@ -10,6 +11,8 @@ const PARALLEL = 4;
 let LABELS = Object.keys(NAMES);
 let CUTS = {};
 let MAX_CHARS = 1500;
+let lastChecked = null;          // {text, is_reply, publication}
+let lastRetrainRounds = 0;
 
 const $ = (id) => document.getElementById(id);
 const fmt = (x) => x.toFixed(2);
@@ -30,6 +33,38 @@ async function predict(text, isReply, publication) {
   return data;
 }
 
+async function sendFeedback(text, isReply, publication, labels, retrainNow = false) {
+  const body = { text, is_reply: !!isReply, labels, retrain_now: !!retrainNow };
+  if (publication !== undefined && publication !== null && publication !== "") body.publication = String(publication);
+  const res = await fetch("/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Error ${res.status}`);
+  renderOnlineStatus(data);
+  return data;
+}
+
+function renderOnlineStatus(ol) {
+  if (!ol) return;
+  // If a background periodic retrain completed, re-score the open comment automatically so the user sees the update
+  if ((ol.retrain_rounds || 0) > lastRetrainRounds) {
+    lastRetrainRounds = ol.retrain_rounds;
+    if ($("fb-status")) $("fb-status").textContent = "Model automatically retrained with new feedback.";
+    if (lastChecked && !$("result").hidden) {
+      const t0 = performance.now();
+      predict(lastChecked.text, lastChecked.is_reply, lastChecked.publication)
+        .then((r) => renderResult(r, performance.now() - t0, true))
+        .catch(() => {});
+    }
+  }
+}
+
+async function pollOnlineStatus() {
+  try {
+    const r = await fetch("/retrain/status");
+    if (r.ok) renderOnlineStatus(await r.json());
+  } catch (e) { /* ignore transient poll failure */ }
+}
+
 async function checkHealth() {
   const box = $("status"), txt = $("status-text");
   try {
@@ -38,11 +73,15 @@ async function checkHealth() {
     LABELS = h.labels; CUTS = h.cuts; MAX_CHARS = h.max_chars;
     box.className = "status ok";
     txt.textContent = "Server ready";
-    $("version").textContent = `· model ${h.model_version}`;
     const sel = $("publication");
     h.publications.forEach((p) => sel.add(new Option(`Publication ${p}`, p)));
     fillSortOptions();
     updateCount();
+    if (h.online_learning) {
+      lastRetrainRounds = h.online_learning.retrain_rounds || 0;
+      renderOnlineStatus(h.online_learning);
+    }
+    setInterval(pollOnlineStatus, 3000);
   } catch (e) {
     box.className = "status bad";
     txt.textContent = "Server problem: " + e.message;
@@ -66,7 +105,7 @@ $("comment").addEventListener("input", updateCount);
 $("comment").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("check-form").requestSubmit(); });
 $("clear-btn").addEventListener("click", () => {
   $("comment").value = ""; updateCount(); $("check-error").hidden = true;
-  $("result").hidden = true; $("result-empty").hidden = false; $("comment").focus();
+  $("result").hidden = true; $("result-empty").hidden = false; lastChecked = null; $("comment").focus();
 });
 
 function showError(el, msg) { el.textContent = msg; el.hidden = !msg; }
@@ -81,8 +120,10 @@ $("check-form").addEventListener("submit", async (e) => {
   btn.disabled = true; btn.textContent = "Checking…";
   const t0 = performance.now();
   try {
-    const r = await predict(text, $("is-reply").checked, $("publication").value);
-    renderResult(r, performance.now() - t0);
+    const isReply = $("is-reply").checked, pub = $("publication").value;
+    const r = await predict(text, isReply, pub);
+    lastChecked = { text, is_reply: isReply, publication: pub };
+    renderResult(r, performance.now() - t0, false);
   } catch (err) {
     showError($("check-error"), err.message);
   } finally {
@@ -90,7 +131,7 @@ $("check-form").addEventListener("submit", async (e) => {
   }
 });
 
-function renderResult(r, ms) {
+function renderResult(r, ms, keepFeedbackBoxes = false) {
   const flagged = LABELS.filter((t) => r.flags[t]);
   const v = $("verdict");
   v.className = "verdict " + (flagged.length ? "flagged" : "clear");
@@ -116,9 +157,44 @@ function renderResult(r, ms) {
     ul.appendChild(li);
   }
   $("result-meta").textContent = `Answered in ${Math.round(ms)} ms by model ${r.model_version}.`;
+  if (!keepFeedbackBoxes) {
+    const fb = $("fb-labels");
+    fb.innerHTML = "";
+    for (const t of LABELS) {
+      const lbl = document.createElement("label");
+      lbl.className = "check small";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.dataset.label = t;
+      cb.checked = !!r.flags[t];
+      lbl.append(cb, " " + nameOf(t));
+      fb.appendChild(lbl);
+    }
+    $("fb-status").textContent = "";
+  }
   $("result-empty").hidden = true;
   $("result").hidden = false;
 }
+
+$("fb-clear-btn").addEventListener("click", () => {
+  $("fb-labels").querySelectorAll("input[type=checkbox]").forEach((cb) => (cb.checked = false));
+});
+
+$("fb-send-btn").addEventListener("click", async () => {
+  if (!lastChecked) return;
+  const labels = {};
+  $("fb-labels").querySelectorAll("input[type=checkbox]").forEach((cb) => (labels[cb.dataset.label] = cb.checked));
+  const btn = $("fb-send-btn");
+  btn.disabled = true;
+  try {
+    const info = await sendFeedback(lastChecked.text, lastChecked.is_reply, lastChecked.publication, labels, false);
+    $("fb-status").textContent = `Saved to replay buffer (${info.pending_samples} pending; next auto-retrain in ${info.next_retrain_seconds}s).`;
+  } catch (err) {
+    $("fb-status").textContent = "Error: " + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 // ------------------------------------------------------------------ tab 2: moderator queue
 let items = [];   // {id, text, is_reply, publication, scores, flags, error, state}
@@ -246,8 +322,22 @@ function renderQueue() {
     const [ap, rm, un] = ["approve", "remove", "undo"].map((c) => li.querySelector("." + c));
     ap.hidden = rm.hidden = it.state !== "waiting";
     un.hidden = it.state === "waiting";
-    ap.addEventListener("click", () => { it.state = "approved"; renderQueue(); });
-    rm.addEventListener("click", () => { it.state = "removed"; renderQueue(); });
+    ap.addEventListener("click", () => {
+      it.state = "approved";
+      renderQueue();
+      if ($("queue-online-check") && $("queue-online-check").checked && !it.error) {
+        const cleanLabels = Object.fromEntries(LABELS.map((t) => [t, false]));
+        sendFeedback(it.text, it.is_reply, it.publication, cleanLabels, false).catch(() => {});
+      }
+    });
+    rm.addEventListener("click", () => {
+      it.state = "removed";
+      renderQueue();
+      if ($("queue-online-check") && $("queue-online-check").checked && !it.error) {
+        const toxicLabels = Object.fromEntries(LABELS.map((t) => [t, t === "toxicity" ? true : !!(it.flags && it.flags[t])]));
+        sendFeedback(it.text, it.is_reply, it.publication, toxicLabels, false).catch(() => {});
+      }
+    });
     un.addEventListener("click", () => { it.state = "waiting"; renderQueue(); });
     ol.appendChild(li);
   });

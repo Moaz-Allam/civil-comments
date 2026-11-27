@@ -101,6 +101,10 @@ button { font: inherit; cursor: pointer; }
 .cut { position: absolute; top: -.25rem; bottom: -.25rem; width: 2px; background: var(--ink); opacity: .7; }
 .val { text-align: right; font-variant-numeric: tabular-nums; }
 .note { font-size: .84rem; color: var(--muted); border-left: 3px solid var(--amber); padding: .2rem 0 .2rem .6rem; margin: 1rem 0 .4rem; }
+.online-bar { padding: .75rem 1.1rem; margin-bottom: 1rem; }
+.online-title { font-weight: 600; font-size: .9rem; color: var(--blue); }
+.feedback-box { margin-top: .95rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+.fb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .4rem .7rem; }
 
 /* queue */
 .drop { display: block; border: 1.5px dashed var(--line); border-radius: 8px; padding: .9rem; cursor: pointer;

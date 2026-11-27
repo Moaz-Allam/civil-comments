@@ -1,0 +1,489 @@
+{
+  "model_version": "phase4-mlp-6x5-76cd8b3f",
+  "load_seconds": 5.77,
+  "n_inputs": 233,
+  "n_tabular": 33,
+  "n_w2v": 100,
+  "n_d2v": 100,
+  "n_publications": 19,
+  "cuts": {
+    "toxicity": 0.23770064115524292,
+    "insult": 0.23680701851844788,
+    "identity_attack": 0.14975601434707642,
+    "obscene": 0.13081404566764832,
+    "threat": 0.10625536739826202,
+    "sexual_explicit": 0.11259392648935318
+  },
+  "final_test": {
+    "toxicity": {
+      "pr_auc": 0.5648234733662418,
+      "roc_auc": 0.9094632862738413,
+      "tp": 4298,
+      "fp": 4233,
+      "fn": 3479,
+      "tn": 85310,
+      "precision": 0.5038096354471926,
+      "recall": 0.5526552655265526,
+      "f1": 0.5271032622026,
+      "accuracy": 0.9207562679819153
+    },
+    "insult": {
+      "pr_auc": 0.5646840569867915,
+      "roc_auc": 0.9249570225059267,
+      "tp": 3207,
+      "fp": 3049,
+      "fn": 2569,
+      "tn": 88495,
+      "precision": 0.5126278772378516,
+      "recall": 0.5552285318559557,
+      "f1": 0.5330784574468085,
+      "accuracy": 0.9422729140978217
+    },
+    "identity_attack": {
+      "pr_auc": 0.329042510031451,
+      "roc_auc": 0.9727553359157416,
+      "tp": 295,
+      "fp": 602,
+      "fn": 392,
+      "tn": 96031,
+      "precision": 0.32887402452619846,
+      "recall": 0.4294032023289665,
+      "f1": 0.37247474747474746,
+      "accuracy": 0.9897862720920674
+    },
+    "obscene": {
+      "pr_auc": 0.2918379125661119,
+      "roc_auc": 0.9386045011570048,
+      "tp": 167,
+      "fp": 275,
+      "fn": 376,
+      "tn": 96502,
+      "precision": 0.3778280542986425,
+      "recall": 0.30755064456721914,
+      "f1": 0.33908629441624366,
+      "accuracy": 0.9933107274969174
+    },
+    "threat": {
+      "pr_auc": 0.2539306976173464,
+      "roc_auc": 0.9701878648926628,
+      "tp": 73,
+      "fp": 177,
+      "fn": 148,
+      "tn": 96922,
+      "precision": 0.292,
+      "recall": 0.33031674208144796,
+      "f1": 0.3099787685774947,
+      "accuracy": 0.9966605014385532
+    },
+    "sexual_explicit": {
+      "pr_auc": 0.2092827807633772,
+      "roc_auc": 0.9587274455775305,
+      "tp": 80,
+      "fp": 241,
+      "fn": 160,
+      "tn": 96839,
+      "precision": 0.24922118380062305,
+      "recall": 0.3333333333333333,
+      "f1": 0.28520499108734404,
+      "accuracy": 0.9958795725441841
+    }
+  },
+  "parity": {
+    "rows": 300,
+    "feat_ms_per_comment": 9.86,
+    "score_ms_per_comment": 0.158,
+    "total_ms_per_comment": 10.02,
+    "tab_max_diff": 0.0,
+    "w2v_max_diff": 3.933906555175781e-06,
+    "dbow_cos_mean": 0.9549,
+    "dbow_cos_min": 0.795,
+    "labels": {
+      "toxicity": {
+        "corr": 0.9791310884350098,
+        "mean_abs_diff": 0.010531970299780369,
+        "same_flag": 0.98
+      },
+      "insult": {
+        "corr": 0.9765814188055614,
+        "mean_abs_diff": 0.009405994787812233,
+        "same_flag": 0.9766666666666667
+      },
+      "identity_attack": {
+        "corr": 0.9951075875793428,
+        "mean_abs_diff": 0.000686325307469815,
+        "same_flag": 1.0
+      },
+      "obscene": {
+        "corr": 0.9695423281474489,
+        "mean_abs_diff": 0.0012256804620847106,
+        "same_flag": 0.9966666666666667
+      },
+      "threat": {
+        "corr": 0.9573145898333123,
+        "mean_abs_diff": 0.00031580665381625295,
+        "same_flag": 1.0
+      },
+      "sexual_explicit": {
+        "corr": 0.9372980476768947,
+        "mean_abs_diff": 0.0007181656546890736,
+        "same_flag": 1.0
+      }
+    }
+  },
+  "sample_comments": [
+    {
+      "text": "Thanks for the clear explanation, this helped me understand the new budget.",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 1.5377419913420454e-05,
+        "insult": 2.5356177502544597e-05,
+        "identity_attack": 7.814781599613241e-10,
+        "obscene": 5.755968231824227e-05,
+        "threat": 1.6810041643111617e-06,
+        "sexual_explicit": 1.9321106936587285e-09
+      },
+      "flagged": []
+    },
+    {
+      "text": "You clearly didn't read the article. Stop wasting everyone's time.",
+      "is_reply": true,
+      "scores": {
+        "toxicity": 0.0028121606446802616,
+        "insult": 0.00232037715613842,
+        "identity_attack": 1.5280163268016622e-07,
+        "obscene": 6.225107063073665e-05,
+        "threat": 1.4754953554074746e-05,
+        "sexual_explicit": 8.578384154134255e-07
+      },
+      "flagged": []
+    },
+    {
+      "text": "The council should publish the full report before the vote.",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 0.014686748385429382,
+        "insult": 0.004836258478462696,
+        "identity_attack": 8.63202629375337e-08,
+        "obscene": 0.012126465328037739,
+        "threat": 0.00019575368787627667,
+        "sexual_explicit": 3.0818791856290773e-06
+      },
+      "flagged": []
+    },
+    {
+      "text": "What a stupid idea. Only an idiot would support this.",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 0.9999852180480957,
+        "insult": 0.9999698400497437,
+        "identity_attack": 0.00039298582123592496,
+        "obscene": 0.003537209238857031,
+        "threat": 6.0591119108721614e-05,
+        "sexual_explicit": 0.00010313506936654449
+      },
+      "flagged": [
+        "toxicity",
+        "insult"
+      ]
+    },
+    {
+      "text": "I disagree with the author, but she makes a fair point about housing costs.",
+      "is_reply": true,
+      "scores": {
+        "toxicity": 0.003552457317709923,
+        "insult": 0.00220207660458982,
+        "identity_attack": 5.376774652177119e-07,
+        "obscene": 8.09282500995323e-05,
+        "threat": 4.809999609278748e-06,
+        "sexual_explicit": 1.485958591729286e-07
+      },
+      "flagged": []
+    },
+    {
+      "text": "People like you are the reason this city is falling apart. Pathetic.",
+      "is_reply": true,
+      "scores": {
+        "toxicity": 0.6571362614631653,
+        "insult": 0.6393705010414124,
+        "identity_attack": 0.00019498048641253263,
+        "obscene": 0.0037237394135445356,
+        "threat": 2.315005440323148e-05,
+        "sexual_explicit": 1.2748480003210716e-05
+      },
+      "flagged": [
+        "toxicity",
+        "insult"
+      ]
+    },
+    {
+      "text": "Great photos! The festival looked like a lot of fun this year.",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 2.5061011911020614e-05,
+        "insult": 2.1989546439726837e-05,
+        "identity_attack": 3.358724370627897e-06,
+        "obscene": 3.1380353902932256e-05,
+        "threat": 1.0721953003667295e-05,
+        "sexual_explicit": 7.180577813414857e-05
+      },
+      "flagged": []
+    },
+    {
+      "text": "This is a load of crap and the writer should be ashamed.",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 0.9624120593070984,
+        "insult": 0.8946100473403931,
+        "identity_attack": 0.00024948251666501164,
+        "obscene": 0.4033055901527405,
+        "threat": 0.0016426047077402472,
+        "sexual_explicit": 0.0008636410348117352
+      },
+      "flagged": [
+        "toxicity",
+        "insult",
+        "obscene"
+      ]
+    },
+    {
+      "text": "Does anyone know when the road repairs will finish?",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 0.0001109526856453158,
+        "insult": 6.92134999553673e-05,
+        "identity_attack": 3.1769651354096595e-09,
+        "obscene": 5.7414203183725476e-05,
+        "threat": 7.699432171648368e-05,
+        "sexual_explicit": 1.2273952961550094e-05
+      },
+      "flagged": []
+    },
+    {
+      "text": "Shut up. Nobody cares about your opinion, loser.",
+      "is_reply": true,
+      "scores": {
+        "toxicity": 0.9829617738723755,
+        "insult": 0.9697338938713074,
+        "identity_attack": 7.329624168050941e-06,
+        "obscene": 0.06772290170192719,
+        "threat": 0.00026180961867794394,
+        "sexual_explicit": 0.0010639878455549479
+      },
+      "flagged": [
+        "toxicity",
+        "insult"
+      ]
+    },
+    {
+      "text": "As a teacher, I see these problems in class every day.",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 0.001888186321593821,
+        "insult": 0.0013775338884443045,
+        "identity_attack": 9.88793090073159e-06,
+        "obscene": 0.0003936738648917526,
+        "threat": 7.549668953288347e-05,
+        "sexual_explicit": 7.851458576624282e-06
+      },
+      "flagged": []
+    },
+    {
+      "text": "The mayor is a liar and a fraud, and everyone knows it.",
+      "is_reply": false,
+      "scores": {
+        "toxicity": 0.9590128660202026,
+        "insult": 0.9530121088027954,
+        "identity_attack": 1.542827521916479e-05,
+        "obscene": 0.00350053608417511,
+        "threat": 8.569647434342187e-06,
+        "sexual_explicit": 0.00024396003573201597
+      },
+      "flagged": [
+        "toxicity",
+        "insult"
+      ]
+    }
+  ],
+  "online": {
+    "fp_comment": "Black and white people live in this neighbourhood together.",
+    "fn_comment": "You should just disappear, nobody wants your kind around here.",
+    "fp_tox_before": 0.2667747437953949,
+    "fp_tox_after": 0.22842678427696228,
+    "fn_tox_before": 0.08454015105962753,
+    "fn_tox_after": 0.39599090814590454,
+    "fn_ins_before": 0.07251713424921036,
+    "fn_ins_after": 0.476219117641449,
+    "loss_before": 0.4621,
+    "loss_after": 0.1689,
+    "retrain_ms": 457.6,
+    "test_corr": 0.9909,
+    "test_same_flag": 0.9667,
+    "trajectory": {
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "fp_tox": [
+        0.2667747437953949,
+        0.2368989735841751,
+        0.22031629085540771,
+        0.21400590240955353,
+        0.2146226167678833,
+        0.2175438404083252,
+        0.22070395946502686,
+        0.22299914062023163,
+        0.22491559386253357,
+        0.2262827605009079,
+        0.2268930971622467,
+        0.22741898894309998,
+        0.22842678427696228,
+        0.22885581851005554,
+        0.22878453135490417,
+        0.2284127175807953
+      ],
+      "fn_tox": [
+        0.08454015105962753,
+        0.11911354959011078,
+        0.15775935351848602,
+        0.19491294026374817,
+        0.22943726181983948,
+        0.26087048649787903,
+        0.28902220726013184,
+        0.3137742578983307,
+        0.33533525466918945,
+        0.3535853922367096,
+        0.3692533075809479,
+        0.383239209651947,
+        0.39599090814590454,
+        0.40805092453956604,
+        0.4194665551185608,
+        0.4301167130470276
+      ],
+      "fn_ins": [
+        0.07251713424921036,
+        0.11647190898656845,
+        0.1707262247800827,
+        0.22769935429096222,
+        0.2803739011287689,
+        0.3259056806564331,
+        0.36384621262550354,
+        0.39451485872268677,
+        0.41882553696632385,
+        0.4378606677055359,
+        0.4526944160461426,
+        0.46497398614883423,
+        0.476219117641449,
+        0.4869109094142914,
+        0.497640460729599,
+        0.5082563757896423
+      ],
+      "loss": [
+        0.4620557129383087,
+        0.38593602180480957,
+        0.3292340934276581,
+        0.2881867587566376,
+        0.2582845985889435,
+        0.23536880314350128,
+        0.21731914579868317,
+        0.20312385261058807,
+        0.19217760860919952,
+        0.1839471012353897,
+        0.17773623764514923,
+        0.17288632690906525,
+        0.1689087152481079,
+        0.16529498994350433,
+        0.16172806918621063,
+        0.1581367403268814
+      ],
+      "test_corr": [
+        1.0,
+        0.9997264003633834,
+        0.999161424632131,
+        0.9984824149547183,
+        0.9977476620639463,
+        0.9969660421911206,
+        0.9961464541530564,
+        0.9952980511955999,
+        0.9944335796027588,
+        0.9935642395708819,
+        0.9926911026205315,
+        0.9918144108304238,
+        0.9909326013063477,
+        0.9900400495138714,
+        0.9891385053918009,
+        0.9882370344071677
+      ]
+    },
+    "anchor_table": [
+      {
+        "l2_anchor": 0.0,
+        "loss_before": 0.4621,
+        "loss_after": 0.0392,
+        "fp_tox": 0.10936896502971649,
+        "fn_tox": 0.8069140315055847,
+        "fn_ins": 0.8793487548828125,
+        "test_corr": 0.9710824158562029,
+        "test_same_flag": 0.96,
+        "retrain_ms": 429.5
+      },
+      {
+        "l2_anchor": 1.0,
+        "loss_before": 0.4621,
+        "loss_after": 0.0538,
+        "fp_tox": 0.12483029067516327,
+        "fn_tox": 0.7589074969291687,
+        "fn_ins": 0.843940258026123,
+        "test_corr": 0.9779104716426046,
+        "test_same_flag": 0.96,
+        "retrain_ms": 428.5
+      },
+      {
+        "l2_anchor": 5.0,
+        "loss_before": 0.4621,
+        "loss_after": 0.1139,
+        "fp_tox": 0.19314458966255188,
+        "fn_tox": 0.5395145416259766,
+        "fn_ins": 0.6370146870613098,
+        "test_corr": 0.9879107560740977,
+        "test_same_flag": 0.9666666666666667,
+        "retrain_ms": 426.6
+      },
+      {
+        "l2_anchor": 10.0,
+        "loss_before": 0.4621,
+        "loss_after": 0.1689,
+        "fp_tox": 0.22842678427696228,
+        "fn_tox": 0.39599090814590454,
+        "fn_ins": 0.476219117641449,
+        "test_corr": 0.9909326013063477,
+        "test_same_flag": 0.9666666666666667,
+        "retrain_ms": 499.4
+      },
+      {
+        "l2_anchor": 25.0,
+        "loss_before": 0.4621,
+        "loss_after": 0.2503,
+        "fp_tox": 0.25525474548339844,
+        "fn_tox": 0.24712733924388885,
+        "fn_ins": 0.306674987077713,
+        "test_corr": 0.9947343764258496,
+        "test_same_flag": 0.9766666666666667,
+        "retrain_ms": 552.1
+      }
+    ]
+  }
+}

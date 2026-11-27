@@ -3,13 +3,17 @@
 A local client/server application around the Phase 4 model, built as designed in Section 5 of
 `Phase4_Design_Report.pdf`.
 
-- **Server** (`server.py`, FastAPI): loads the model files once, then answers `POST /predict` and `GET /health`.
-- **Dashboard** (`static/`): a web page with two tabs.
-  - **Check a comment**: type or paste one comment, press **Analyse**, see the six scores and the flagged labels.
+- **Server** (`server.py`, FastAPI): loads the model files once, answers `POST /predict` and `GET /health`, and
+  accepts ground-truth feedback via `POST /feedback` for automatic periodic online retraining (`POST /retrain`,
+  `GET /retrain/status`, `POST /retrain/reset`).
+- **Dashboard** (`static/`): a web page with two tabs and an online learning status bar.
+  - **Check a comment**: type or paste one comment, press **Analyse**, see the six scores and the flagged labels,
+    and optionally correct the ground-truth labels and press **Send feedback to server**.
   - **Moderator queue**: paste comments (one per line) or upload a CSV, then **Score and sort**. The list is sorted
-    worst first; press **Approve** or **Remove** on each, and download the decisions as a CSV.
-- Everything runs on your laptop. Comments are never stored or logged by the server, and moderator decisions
-  live only in the browser tab until you download them.
+    worst first; press **Approve** or **Remove** on each (which also feeds the ground-truth decision back to the
+    server for periodic retraining), and download the decisions as a CSV.
+- Everything runs on your laptop. Raw comment text is never stored or logged by the server (even for online
+  learning, only the 233 numeric features and 6 binary targets are kept in the in-memory replay buffer).
 
 ## What is in this folder
 
@@ -96,8 +100,16 @@ A label is flagged when its score is at or above its cut (from `final.json`): to
 identity attack 0.150, obscene 0.131, threat 0.106, sexual explicit 0.113.
 
 Errors return HTTP 400 with `{"detail": "message"}`: empty text, text over 1,500 characters, or a wrong field.
-`GET /health` returns whether the model is loaded, its version, the cuts and the publication ids.
+`GET /health` returns whether the model is loaded, its version, the cuts, the publication ids and the online
+learning status.
 FastAPI also serves interactive API documentation at **http://localhost:8000/docs**.
+
+### Online learning and periodic retraining endpoints
+
+- `POST /feedback`: accepts `{"text": str, "labels": {label: bool}, "is_reply": bool = false, "publication": str | int | null = null, "retrain_now": bool = false}`. Runs the Phase 2 feature pipeline on `text`, appends the 233 features and 6 binary ground-truth labels to the server's replay buffer (without storing raw text), and queues the sample for the automatic periodic retraining thread (default every 30 seconds, configurable via `RETRAIN_INTERVAL_SECONDS` or `POST /retrain`).
+- `POST /retrain`: triggers an immediate online retraining round on buffered feedback (and optionally updates `{"interval_seconds": int}`). Fine-tunes the final hidden block and output head of all 30 networks with L2 proximal anchoring to the Phase 4 baseline weights to prevent catastrophic forgetting, then bumps the model version (`phase4-mlp-6x5-76cd8b3f+online-r1`, `r2`, …).
+- `GET /retrain/status`: returns `pending_samples`, `total_samples`, `retrain_rounds`, `interval_seconds`, `next_retrain_seconds`, `last_loss_before`, `last_loss_after` and `last_retrain_ms`.
+- `POST /retrain/reset`: restores the exact Phase 4 baseline weights and clears the online feedback buffer.
 
 Try it from the terminal while the server runs:
 

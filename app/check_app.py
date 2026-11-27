@@ -67,6 +67,27 @@ def main():
     print("\nRESULT:", "the tabular and Word2Vec inputs match training exactly" if ok_tab
           else "WARNING: the tabular or Word2Vec inputs differ from training")
 
+    # --- check online learning and periodic retraining
+    print("\n--- online learning check ---")
+    c_fp = "Black and white people live in this neighbourhood together."
+    c_fn = "You should just disappear, nobody wants your kind around here."
+    x_fp, x_fn = pipe.features(c_fp), pipe.features(c_fn)
+    s_before = model.scores(np.stack([x_fp, x_fn]))
+    model.add_feedback(x_fp, {t: False for t in LABELS})
+    model.add_feedback(x_fn, {t: t in ("toxicity", "insult") for t in LABELS})
+    info = model.retrain_online()
+    s_after = model.scores(np.stack([x_fp, x_fn]))
+    S_after = model.scores(X)
+    hold_r = np.corrcoef(S[:, 0], S_after[:, 0])[0, 1]
+    print(f"retrained in {info['last_retrain_ms']} ms ({info['model_version']}), "
+          f"loss {info['last_loss_before']:.4f} -> {info['last_loss_after']:.4f}")
+    print(f"false-positive comment toxicity: {s_before[0, 0]:.4f} -> {s_after[0, 0]:.4f} (cut {model.cuts['toxicity']:.3f})")
+    print(f"false-negative comment toxicity: {s_before[1, 0]:.4f} -> {s_after[1, 0]:.4f} (cut {model.cuts['toxicity']:.3f})")
+    print(f"300 test comments correlation after online update: {hold_r:.4f}")
+    model.reset_online()
+    assert np.allclose(model.scores(X), S), "reset_online did not restore exact baseline scores"
+    print("reset_online restored exact Phase 4 baseline scores")
+
 
 if __name__ == "__main__":
     main()
